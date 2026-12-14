@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_database.dart';
 import '../data/database_helper.dart';
 import '../models/order_item.dart';
@@ -11,9 +13,100 @@ class OrderRepository {
 
   OrderRepository({DatabaseHelper? db}) : _db = db ?? DatabaseHelper();
 
-  // ── Web In-Memory Storage ─────────────────────────────────────────────────
+  // ── Web Persistent Storage (localStorage via SharedPreferences) ───────────
   static final List<OrderRecord> _webOrders = [];
   static int _webNextOrderId = 1;
+  static bool _webLoaded = false;
+  static const String _webOrdersKey = 'catetin_web_orders_v1';
+
+  Future<void> _ensureWebLoaded() async {
+    if (!kIsWeb || _webLoaded) return;
+    _webLoaded = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_webOrdersKey);
+      if (raw != null && raw.isNotEmpty) {
+        final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+        _webOrders
+          ..clear()
+          ..addAll(decoded.map((e) {
+            final m = e as Map<String, dynamic>;
+            final rawItems = (m['items'] as List<dynamic>? ?? []);
+            final items = rawItems.map((it) {
+              final im = it as Map<String, dynamic>;
+              return OrderItem(
+                id: im['id'] as int?,
+                orderId: im['orderId'] as int?,
+                menuId: im['menuId'] as int?,
+                menuSnapshot: im['menuSnapshot'] as String,
+                priceSnapshot: im['priceSnapshot'] as int,
+                emoji: im['emoji'] as String? ?? '🥤',
+                imageAsset: im['imageAsset'] as String?,
+                qty: im['qty'] as int? ?? 1,
+                sugar: im['sugar'] as String? ?? 'Normal',
+                ice: im['ice'] as String? ?? 'Normal',
+                note: im['note'] as String? ?? '',
+              );
+            }).toList();
+
+            return OrderRecord(
+              id: m['id'] as int?,
+              queueNumber: m['queueNumber'] as int? ?? 1,
+              customerName: m['customerName'] as String?,
+              status: (m['status'] as String?) == 'completed'
+                  ? OrderStatus.completed
+                  : OrderStatus.active,
+              createdAt: DateTime.parse(m['createdAt'] as String),
+              completedAt: m['completedAt'] != null
+                  ? DateTime.parse(m['completedAt'] as String)
+                  : null,
+              items: items,
+              totalPrice: m['totalPrice'] as int? ?? 0,
+            );
+          }));
+        final maxId = _webOrders.fold<int>(0, (prev, o) => (o.id ?? 0) > prev ? o.id! : prev);
+        _webNextOrderId = maxId + 1;
+      }
+    } catch (e) {
+      debugPrint('[OrderRepository] _ensureWebLoaded error: $e');
+    }
+  }
+
+  Future<void> _saveWebOrders() async {
+    if (!kIsWeb) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = jsonEncode(_webOrders
+          .map((o) => {
+                'id': o.id,
+                'queueNumber': o.queueNumber,
+                'customerName': o.customerName,
+                'status': o.status == OrderStatus.completed ? 'completed' : 'active',
+                'createdAt': o.createdAt.toIso8601String(),
+                'completedAt': o.completedAt?.toIso8601String(),
+                'totalPrice': o.totalPrice,
+                'items': o.items
+                    .map((it) => {
+                          'id': it.id,
+                          'orderId': it.orderId,
+                          'menuId': it.menuId,
+                          'menuSnapshot': it.menuSnapshot,
+                          'priceSnapshot': it.priceSnapshot,
+                          'emoji': it.emoji,
+                          'imageAsset': it.imageAsset,
+                          'qty': it.qty,
+                          'sugar': it.sugar,
+                          'ice': it.ice,
+                          'note': it.note,
+                        })
+                    .toList(),
+              })
+          .toList());
+      await prefs.setString(_webOrdersKey, encoded);
+    } catch (e) {
+      debugPrint('[OrderRepository] _saveWebOrders error: $e');
+    }
+  }
 
   // ── Helper Internal ───────────────────────────────────────────────────────
 
@@ -39,6 +132,7 @@ class OrderRepository {
   /// Ambil semua pesanan aktif (antrean).
   Future<List<OrderRecord>> getActiveOrders() async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final active = _webOrders.where((o) => o.isActive).toList();
       active.sort((a, b) => a.createdAt.compareTo(b.createdAt));
       return List.unmodifiable(active);
@@ -57,6 +151,7 @@ class OrderRepository {
   /// Ambil semua pesanan selesai (riwayat).
   Future<List<OrderRecord>> getCompletedOrders() async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final completed = _webOrders.where((o) => o.isCompleted).toList();
       completed.sort((a, b) {
         final aTime = a.completedAt ?? a.createdAt;
@@ -79,6 +174,7 @@ class OrderRepository {
   /// Ambil pesanan selesai berdasarkan tanggal.
   Future<List<OrderRecord>> getCompletedOrdersByDate(DateTime date) async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final completed = _webOrders.where((o) {
         if (!o.isCompleted) return false;
         final d = o.completedAt ?? o.createdAt;
@@ -111,6 +207,7 @@ class OrderRepository {
     final today = DateTime.now();
 
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final todayOrders = _webOrders.where((o) =>
           o.createdAt.year == today.year &&
           o.createdAt.month == today.month &&
@@ -161,6 +258,7 @@ class OrderRepository {
         totalPrice: totalPrice,
       );
       _webOrders.add(record);
+      await _saveWebOrders();
       return record;
     }
 
@@ -208,6 +306,7 @@ class OrderRepository {
   /// Tandai pesanan sebagai selesai.
   Future<void> completeOrder(int orderId) async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final idx = _webOrders.indexWhere((o) => o.id == orderId);
       if (idx != -1) {
         _webOrders[idx] = _webOrders[idx].copyWith(
@@ -215,6 +314,7 @@ class OrderRepository {
           completedAt: DateTime.now(),
         );
       }
+      await _saveWebOrders();
       return;
     }
 
@@ -233,7 +333,9 @@ class OrderRepository {
   /// Hapus pesanan dari riwayat.
   Future<void> deleteOrder(int orderId) async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       _webOrders.removeWhere((o) => o.id == orderId);
+      await _saveWebOrders();
       return;
     }
 

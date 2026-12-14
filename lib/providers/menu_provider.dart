@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../data/menu_repository.dart';
 import '../models/juice_menu.dart';
 
@@ -11,6 +12,8 @@ class MenuProvider extends ChangeNotifier {
   List<JuiceMenu> _activeMenus = [];
   List<JuiceMenu> _allMenus = [];
   final List<String> _categories = ['Semua', 'Jus Buah', 'Pop Ice', 'Coklat', 'Kopi'];
+  static const String _categoriesKey = 'catetin_categories_v1';
+  bool _categoriesLoaded = false;
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -22,10 +25,39 @@ class MenuProvider extends ChangeNotifier {
 
   // ── Kategori ─────────────────────────────────────────────────────────────
 
+  Future<void> _loadSavedCategories() async {
+    if (_categoriesLoaded) return;
+    _categoriesLoaded = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_categoriesKey);
+      if (saved != null && saved.isNotEmpty) {
+        _categories
+          ..clear()
+          ..addAll(saved);
+        if (!_categories.contains('Semua')) {
+          _categories.insert(0, 'Semua');
+        }
+      }
+    } catch (e) {
+      debugPrint('[MenuProvider] _loadSavedCategories error: $e');
+    }
+  }
+
+  Future<void> _saveCategories() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_categoriesKey, _categories);
+    } catch (e) {
+      debugPrint('[MenuProvider] _saveCategories error: $e');
+    }
+  }
+
   void addCategory(String category) {
     final trimmed = category.trim();
     if (trimmed.isNotEmpty && !_categories.any((c) => c.toLowerCase() == trimmed.toLowerCase())) {
       _categories.add(trimmed);
+      _saveCategories();
       notifyListeners();
     }
   }
@@ -33,6 +65,7 @@ class MenuProvider extends ChangeNotifier {
   void deleteCategory(String category) {
     if (category == 'Semua') return;
     _categories.removeWhere((c) => c.toLowerCase() == category.toLowerCase());
+    _saveCategories();
     notifyListeners();
   }
 
@@ -41,6 +74,7 @@ class MenuProvider extends ChangeNotifier {
   Future<void> loadActiveMenus() async {
     _setLoading(true);
     try {
+      await _loadSavedCategories();
       _allMenus = await _repo.getAllMenus();
       _activeMenus = _allMenus.where((m) => m.isActive).toList();
       _sortActiveMenus();

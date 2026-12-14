@@ -1,4 +1,6 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_database.dart';
 import '../data/database_helper.dart';
 import '../models/juice_menu.dart';
@@ -48,12 +50,66 @@ class MenuRepository {
     const JuiceMenu(id: 27, name: 'Top Coffee', emoji: '☕', price: 4000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_kopi_susu.png'),
   ];
   static int _webNextMenuId = 28;
+  static bool _webLoaded = false;
+  static const String _webMenusKey = 'catetin_web_menus_v1';
+
+  Future<void> _ensureWebLoaded() async {
+    if (!kIsWeb || _webLoaded) return;
+    _webLoaded = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_webMenusKey);
+      if (raw != null && raw.isNotEmpty) {
+        final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+        _webMenus
+          ..clear()
+          ..addAll(decoded.map((e) {
+            final m = e as Map<String, dynamic>;
+            return JuiceMenu(
+              id: m['id'] as int?,
+              name: m['name'] as String,
+              emoji: m['emoji'] as String? ?? '🥤',
+              price: m['price'] as int,
+              isActive: m['isActive'] as bool? ?? true,
+              category: m['category'] as String? ?? 'Jus Buah',
+              imageAsset: m['imageAsset'] as String?,
+            );
+          }));
+        final maxId = _webMenus.fold<int>(0, (prev, m) => (m.id ?? 0) > prev ? m.id! : prev);
+        _webNextMenuId = maxId + 1;
+      }
+    } catch (e) {
+      debugPrint('[MenuRepository] _ensureWebLoaded error: $e');
+    }
+  }
+
+  Future<void> _saveWebMenus() async {
+    if (!kIsWeb) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = jsonEncode(_webMenus
+          .map((m) => {
+                'id': m.id,
+                'name': m.name,
+                'emoji': m.emoji,
+                'price': m.price,
+                'isActive': m.isActive,
+                'category': m.category,
+                'imageAsset': m.imageAsset,
+              })
+          .toList());
+      await prefs.setString(_webMenusKey, encoded);
+    } catch (e) {
+      debugPrint('[MenuRepository] _saveWebMenus error: $e');
+    }
+  }
 
   // ── Baca ──────────────────────────────────────────────────────────────────
 
   /// Ambil semua menu yang aktif (untuk katalog).
   Future<List<JuiceMenu>> getActiveMenus() async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final active = _webMenus.where((m) => m.isActive).toList();
       active.sort((a, b) => a.name.compareTo(b.name));
       return List.unmodifiable(active);
@@ -72,6 +128,7 @@ class MenuRepository {
   /// Ambil semua menu termasuk yang nonaktif (untuk halaman Kelola Menu).
   Future<List<JuiceMenu>> getAllMenus() async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       return List.unmodifiable(_webMenus);
     }
 
@@ -86,6 +143,7 @@ class MenuRepository {
   /// Ambil menu berdasarkan ID.
   Future<JuiceMenu?> getMenuById(int id) async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final matches = _webMenus.where((m) => m.id == id);
       return matches.isNotEmpty ? matches.first : null;
     }
@@ -106,8 +164,10 @@ class MenuRepository {
   /// Tambah menu baru. Mengembalikan ID yang digenerate.
   Future<int> insertMenu(JuiceMenu menu) async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final newId = _webNextMenuId++;
       _webMenus.add(menu.copyWith(id: newId));
+      await _saveWebMenus();
       return newId;
     }
 
@@ -120,10 +180,12 @@ class MenuRepository {
     assert(menu.id != null, 'ID menu harus ada sebelum di-update');
 
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final idx = _webMenus.indexWhere((m) => m.id == menu.id);
       if (idx != -1) {
         _webMenus[idx] = menu;
       }
+      await _saveWebMenus();
       return 1;
     }
 
@@ -139,10 +201,12 @@ class MenuRepository {
   /// Toggle aktif/nonaktif menu.
   Future<void> setMenuActive(int id, {required bool isActive}) async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       final idx = _webMenus.indexWhere((m) => m.id == id);
       if (idx != -1) {
         _webMenus[idx] = _webMenus[idx].copyWith(isActive: isActive);
       }
+      await _saveWebMenus();
       return;
     }
 
@@ -158,7 +222,9 @@ class MenuRepository {
   /// Hapus menu permanen.
   Future<int> deleteMenu(int id) async {
     if (kIsWeb) {
+      await _ensureWebLoaded();
       _webMenus.removeWhere((m) => m.id == id);
+      await _saveWebMenus();
       return 1;
     }
 

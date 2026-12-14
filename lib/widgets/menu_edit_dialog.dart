@@ -53,9 +53,9 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
     try {
       final XFile? file = await _picker.pickImage(
         source: ImageSource.gallery,
-        maxWidth: 600,
-        maxHeight: 600,
-        imageQuality: 82,
+        maxWidth: 400,
+        maxHeight: 400,
+        imageQuality: 75,
       );
       if (file == null) return;
 
