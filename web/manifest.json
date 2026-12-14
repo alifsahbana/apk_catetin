@@ -1,11 +1,11 @@
 {
-    "name": "apk_catetin",
-    "short_name": "apk_catetin",
+    "name": "Catetin",
+    "short_name": "Catetin",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0A2240",
+    "theme_color": "#16A34A",
+    "description": "Catetin - Aplikasi Pencatatan Pesanan Digital untuk UMKM Jus Buah",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
