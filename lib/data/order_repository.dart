@@ -16,12 +16,15 @@ class OrderRepository {
   // ── Web Persistent Storage (localStorage via SharedPreferences) ───────────
   static final List<OrderRecord> _webOrders = [];
   static int _webNextOrderId = 1;
-  static bool _webLoaded = false;
+  static Future<void>? _webLoadFuture;
   static const String _webOrdersKey = 'catetin_web_orders_v1';
 
-  Future<void> _ensureWebLoaded() async {
-    if (!kIsWeb || _webLoaded) return;
-    _webLoaded = true;
+  Future<void> _ensureWebLoaded() {
+    if (!kIsWeb) return Future.value();
+    return _webLoadFuture ??= _loadWebOrdersFromPrefs();
+  }
+
+  Future<void> _loadWebOrdersFromPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_webOrdersKey);

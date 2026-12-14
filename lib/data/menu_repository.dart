@@ -50,12 +50,15 @@ class MenuRepository {
     const JuiceMenu(id: 27, name: 'Top Coffee', emoji: '☕', price: 4000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_kopi_susu.png'),
   ];
   static int _webNextMenuId = 28;
-  static bool _webLoaded = false;
+  static Future<void>? _webLoadFuture;
   static const String _webMenusKey = 'catetin_web_menus_v1';
 
-  Future<void> _ensureWebLoaded() async {
-    if (!kIsWeb || _webLoaded) return;
-    _webLoaded = true;
+  Future<void> _ensureWebLoaded() {
+    if (!kIsWeb) return Future.value();
+    return _webLoadFuture ??= _loadWebMenusFromPrefs();
+  }
+
+  Future<void> _loadWebMenusFromPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_webMenusKey);
