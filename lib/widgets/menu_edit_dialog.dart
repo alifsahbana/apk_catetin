@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -47,6 +49,25 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
     {'name': 'Es Teh / Kopi', 'path': 'assets/images/es_teh.png', 'emoji': '🍵'},
   ];
 
+  Future<Uint8List> _compressImageBytes(Uint8List rawBytes) async {
+    try {
+      final codec = await ui.instantiateImageCodec(
+        rawBytes,
+        targetWidth: 220,
+      );
+      final frame = await codec.getNextFrame();
+      final byteData = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+      frame.image.dispose();
+      codec.dispose();
+      if (byteData != null) {
+        return byteData.buffer.asUint8List();
+      }
+    } catch (_) {
+      // Fallback ke bytes asli jika codec gagal
+    }
+    return rawBytes;
+  }
+
   Future<void> _pickCustomImage() async {
     if (_isPickingImage) return;
     setState(() => _isPickingImage = true);
@@ -59,10 +80,9 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
       );
       if (file == null) return;
 
-      final bytes = await file.readAsBytes();
-      final lowerName = file.name.toLowerCase();
-      final mime = lowerName.endsWith('.png') ? 'image/png' : 'image/jpeg';
-      final dataUri = 'data:$mime;base64,${base64Encode(bytes)}';
+      final rawBytes = await file.readAsBytes();
+      final compressedBytes = await _compressImageBytes(rawBytes);
+      final dataUri = 'data:image/png;base64,${base64Encode(compressedBytes)}';
 
       if (mounted) {
         setState(() {
@@ -448,7 +468,7 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
     }
   }
 
-  void _save() {
+  Future<void> _save() async {
     final name = _nameCtrl.text.trim();
     final price = int.tryParse(_priceCtrl.text.trim()) ?? 0;
 
@@ -467,9 +487,11 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
     }
 
     final menuProv = context.read<MenuProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
 
     if (widget.existing != null) {
-      menuProv.updateMenu(
+      await menuProv.updateMenu(
         widget.existing!.copyWith(
           name: name,
           price: price,
@@ -478,7 +500,8 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
           category: _selectedCategory,
         ),
       );
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (!mounted) return;
+      messenger.showSnackBar(
         SnackBar(
           content: Text('Harga & menu "$name" berhasil diperbarui!'),
           backgroundColor: AppTheme.primaryGreen,
@@ -486,7 +509,7 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
         ),
       );
     } else {
-      menuProv.addMenu(
+      await menuProv.addMenu(
         JuiceMenu(
           name: name,
           price: price,
@@ -496,7 +519,8 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
           isActive: true,
         ),
       );
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (!mounted) return;
+      messenger.showSnackBar(
         SnackBar(
           content: Text('Varian baru "$name" berhasil ditambahkan!'),
           backgroundColor: AppTheme.primaryGreen,
@@ -505,6 +529,6 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
       );
     }
 
-    Navigator.pop(context);
+    navigator.pop();
   }
 }

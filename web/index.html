@@ -131,6 +131,12 @@
     window.addEventListener('appinstalled', () => {
       banner.style.display = 'none';
     });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        for (const r of regs) { r.update(); }
+      });
+    }
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
