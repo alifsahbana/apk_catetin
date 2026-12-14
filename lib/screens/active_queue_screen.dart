@@ -6,6 +6,7 @@ import '../core/currency_formatter.dart';
 import '../models/order_record.dart';
 import '../providers/order_provider.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/menu_image.dart';
 
 class ActiveQueueScreen extends StatefulWidget {
   const ActiveQueueScreen({super.key});
@@ -438,17 +439,11 @@ class _MockupQueueCard extends StatelessWidget {
                           border: Border.all(color: const Color(0xFFE2E8F0)),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: imagePath != null
-                            ? Image.asset(
-                                imagePath,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => Center(
-                                  child: Text(item.emoji, style: const TextStyle(fontSize: 22)),
-                                ),
-                              )
-                            : Center(
-                                child: Text(item.emoji, style: const TextStyle(fontSize: 22)),
-                              ),
+                        child: MenuImage(
+                          imageSource: imagePath,
+                          fallbackEmoji: item.emoji,
+                          fallbackFontSize: 22,
+                        ),
                       ),
                       const SizedBox(width: 12),
 

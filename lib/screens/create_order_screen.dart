@@ -42,75 +42,175 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
     }
   }
 
-  void _showAddCategoryDialog(BuildContext context) {
+  void _showManageCategoriesDialog(BuildContext context) {
     final catCtrl = TextEditingController();
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Row(
-          children: [
-            const Icon(Icons.playlist_add_rounded, color: AppTheme.primaryGreen, size: 24),
-            const SizedBox(width: 8),
-            Text(
-              'Tambah Kategori',
-              style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
+      builder: (ctx) => Consumer<MenuProvider>(
+        builder: (ctx, menuProv, _) {
+          final editableCategories =
+              menuProv.categories.where((c) => c != 'Semua').toList();
+
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            title: Row(
+              children: [
+                const Icon(Icons.tune_rounded, color: AppTheme.primaryGreen, size: 22),
+                const SizedBox(width: 8),
+                Text(
+                  'Atur Kategori',
+                  style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+              ],
             ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Buat kategori baru untuk mengelompokkan minuman di toko jus Anda.',
-              style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFF64748B), height: 1.4),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: catCtrl,
-              autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'Nama Kategori Baru',
-                hintText: 'Misal: Smoothies, Kopi, Susu, Boba...',
+            content: SizedBox(
+              width: 320,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. Tambah Kategori Baru
+                    Text(
+                      'Tambah Kategori Baru',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF475569),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: catCtrl,
+                            decoration: const InputDecoration(
+                              hintText: 'Misal: Smoothies, Boba...',
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            ),
+                            textCapitalization: TextCapitalization.words,
+                            onSubmitted: (_) {
+                              final newCat = catCtrl.text.trim();
+                              if (newCat.isNotEmpty) {
+                                menuProv.addCategory(newCat);
+                                catCtrl.clear();
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Kategori "$newCat" berhasil ditambahkan!'),
+                                    backgroundColor: AppTheme.primaryGreen,
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: () {
+                            final newCat = catCtrl.text.trim();
+                            if (newCat.isEmpty) return;
+                            menuProv.addCategory(newCat);
+                            catCtrl.clear();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Kategori "$newCat" berhasil ditambahkan!'),
+                                backgroundColor: AppTheme.primaryGreen,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppTheme.primaryGreen,
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                            minimumSize: Size.zero,
+                          ),
+                          child: const Text('Tambah'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const Divider(height: 1),
+                    const SizedBox(height: 12),
+
+                    // 2. Daftar Kategori (dengan tombol hapus)
+                    Text(
+                      'Daftar Kategori (${editableCategories.length})',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF475569),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (editableCategories.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          'Belum ada kategori tambahan.',
+                          style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFF94A3B8)),
+                        ),
+                      )
+                    else
+                      ...editableCategories.map((cat) {
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.label_outline_rounded, size: 16, color: AppTheme.primaryGreen),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  cat,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFF0F172A),
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: Color(0xFFDC2626),
+                                  size: 20,
+                                ),
+                                tooltip: 'Hapus kategori $cat',
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () => _confirmDeleteCategory(context, cat),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                  ],
+                ),
               ),
-              textCapitalization: TextCapitalization.words,
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final newCat = catCtrl.text.trim();
-              if (newCat.isNotEmpty) {
-                final menuProv = context.read<MenuProvider>();
-                menuProv.addCategory(newCat);
-                setState(() => _selectedCategory = newCat);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Kategori "$newCat" berhasil ditambahkan!'),
-                    backgroundColor: AppTheme.primaryGreen,
-                    duration: const Duration(seconds: 2),
-                  ),
-                );
-              }
-              Navigator.pop(ctx);
-            },
-            style: FilledButton.styleFrom(backgroundColor: AppTheme.primaryGreen),
-            child: const Text('Tambah Kategori'),
-          ),
-        ],
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: FilledButton.styleFrom(backgroundColor: AppTheme.primaryGreen),
+                child: const Text('Selesai'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
   void _confirmDeleteCategory(BuildContext context, String cat) {
-    if (cat == 'Semua' || cat == 'Jus Buah') return;
+    if (cat == 'Semua') return;
 
     showDialog(
       context: context,
@@ -130,9 +230,16 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                 setState(() => _selectedCategory = 'Semua');
               }
               Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Kategori "$cat" berhasil dihapus.'),
+                  backgroundColor: const Color(0xFFDC2626),
+                  duration: const Duration(seconds: 2),
+                ),
+              );
             },
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Hapus'),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
+            child: const Text('Ya, Hapus'),
           ),
         ],
       ),
@@ -324,13 +431,12 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                             children: [
-                              // Categories Pills
+                              // Categories Pills (bersih tanpa tombol × agar aman dari salah pencet)
                               for (final cat in categories)
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8),
                                   child: InkWell(
                                     onTap: () => setState(() => _selectedCategory = cat),
-                                    onLongPress: () => _confirmDeleteCategory(context, cat),
                                     borderRadius: BorderRadius.circular(18),
                                     child: AnimatedContainer(
                                       duration: const Duration(milliseconds: 150),
@@ -361,11 +467,11 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                   ),
                                 ),
 
-                              // Tombol: "+ Kategori" (Bisa ditambah!)
+                              // Tombol: "Atur Kategori" (Tambah & Hapus kategori secara aman)
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: InkWell(
-                                  onTap: () => _showAddCategoryDialog(context),
+                                  onTap: () => _showManageCategoriesDialog(context),
                                   borderRadius: BorderRadius.circular(18),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -376,10 +482,10 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                     ),
                                     child: Row(
                                       children: [
-                                        const Icon(Icons.add_rounded, size: 14, color: AppTheme.primaryGreen),
+                                        const Icon(Icons.tune_rounded, size: 14, color: AppTheme.primaryGreen),
                                         const SizedBox(width: 4),
                                         Text(
-                                          'Kategori',
+                                          'Atur Kategori',
                                           style: GoogleFonts.poppins(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,

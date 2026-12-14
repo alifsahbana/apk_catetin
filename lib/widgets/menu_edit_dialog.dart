@@ -1,9 +1,12 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../models/juice_menu.dart';
 import '../providers/menu_provider.dart';
+import 'menu_image.dart';
 
 class MenuEditDialog extends StatefulWidget {
   final JuiceMenu? existing;
@@ -28,16 +31,54 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
   late String _selectedCategory;
   String? _selectedImage;
 
+  final ImagePicker _picker = ImagePicker();
+  bool _isPickingImage = false;
+
   final List<Map<String, String>> _availableImages = [
     {'name': 'Alpukat', 'path': 'assets/images/jus_alpukat.png', 'emoji': '🥑'},
-    {'name': 'Mangga', 'path': 'assets/images/jus_mangga.png', 'emoji': '🥭'},
+    {'name': 'Melon', 'path': 'assets/images/jus_melon.png', 'emoji': '🍈'},
+    {'name': 'Wortel', 'path': 'assets/images/jus_wortel.png', 'emoji': '🥕'},
     {'name': 'Jeruk', 'path': 'assets/images/jus_jeruk.png', 'emoji': '🍊'},
+    {'name': 'Mangga', 'path': 'assets/images/jus_mangga.png', 'emoji': '🥭'},
     {'name': 'Strawberry', 'path': 'assets/images/jus_strawberry.png', 'emoji': '🍓'},
     {'name': 'Semangka', 'path': 'assets/images/jus_semangka.png', 'emoji': '🍉'},
-    {'name': 'Melon', 'path': 'assets/images/jus_melon.png', 'emoji': '🍈'},
+    {'name': 'Es Kopi / Coklat', 'path': 'assets/images/es_kopi_susu.png', 'emoji': '☕'},
     {'name': 'Squash', 'path': 'assets/images/orange_squash.png', 'emoji': '🍹'},
-    {'name': 'Es Teh', 'path': 'assets/images/es_teh.png', 'emoji': '🍵'},
+    {'name': 'Es Teh / Kopi', 'path': 'assets/images/es_teh.png', 'emoji': '🍵'},
   ];
+
+  Future<void> _pickCustomImage() async {
+    if (_isPickingImage) return;
+    setState(() => _isPickingImage = true);
+    try {
+      final XFile? file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 600,
+        maxHeight: 600,
+        imageQuality: 82,
+      );
+      if (file == null) return;
+
+      final bytes = await file.readAsBytes();
+      final lowerName = file.name.toLowerCase();
+      final mime = lowerName.endsWith('.png') ? 'image/png' : 'image/jpeg';
+      final dataUri = 'data:$mime;base64,${base64Encode(bytes)}';
+
+      if (mounted) {
+        setState(() {
+          _selectedImage = dataUri;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal memilih foto: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isPickingImage = false);
+    }
+  }
 
   @override
   void initState() {
@@ -48,7 +89,9 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
     );
     _selectedEmoji = widget.existing?.emoji ?? '🍹';
     _selectedCategory = widget.existing?.category ?? 'Jus Buah';
-    _selectedImage = widget.existing?.imageAsset ?? 'assets/images/jus_alpukat.png';
+    _selectedImage = widget.existing != null
+        ? widget.existing!.imageAsset
+        : 'assets/images/jus_alpukat.png';
   }
 
   @override
@@ -123,11 +166,94 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Pilih Gambar Jus
-            Text(
-              'Pilih Gambar Minuman',
-              style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF64748B)),
+            // 1. Pilih Gambar Jus (Bawaan atau Upload Foto Sendiri)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Foto Minuman',
+                  style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF64748B)),
+                ),
+                InkWell(
+                  onTap: _isPickingImage ? null : _pickCustomImage,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF0FDF4),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFF86EFAC)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _isPickingImage ? Icons.hourglass_top_rounded : Icons.add_a_photo_rounded,
+                          size: 14,
+                          color: AppTheme.primaryGreen,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _isPickingImage ? 'Memuat...' : 'Pilih Foto Sendiri',
+                          style: GoogleFonts.poppins(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF166534),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
+            if (MenuImage.isCustomDataUri(_selectedImage)) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.primaryGreen, width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: MenuImage(
+                        imageSource: _selectedImage,
+                        fallbackEmoji: _selectedEmoji,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Foto sendiri terpilih',
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF166534),
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _pickCustomImage,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: Size.zero,
+                      ),
+                      child: const Text('Ganti', style: TextStyle(fontSize: 12)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             SizedBox(
               height: 56,

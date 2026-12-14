@@ -8,8 +8,9 @@ import '../models/order_record.dart';
 /// Filter riwayat:
 /// - [HistoryFilter.today] — pesanan selesai hari ini
 /// - [HistoryFilter.yesterday] — pesanan selesai kemarin
+/// - [HistoryFilter.customDate] — pesanan selesai pada tanggal pilihan kalender
 /// - [HistoryFilter.all] — semua pesanan selesai
-enum HistoryFilter { today, yesterday, all }
+enum HistoryFilter { today, yesterday, customDate, all }
 
 class OrderProvider extends ChangeNotifier {
   final OrderRepository _repo;
@@ -19,6 +20,7 @@ class OrderProvider extends ChangeNotifier {
   List<OrderRecord> _activeOrders = [];
   List<OrderRecord> _completedOrders = [];
   HistoryFilter _historyFilter = HistoryFilter.today;
+  DateTime _selectedDate = DateTime.now();
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -30,12 +32,20 @@ class OrderProvider extends ChangeNotifier {
   List<OrderRecord> get activeOrders => _activeOrders;
   List<OrderRecord> get completedOrders => _completedOrders;
   HistoryFilter get historyFilter => _historyFilter;
+  DateTime get selectedDate => _selectedDate;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
   int get todayRevenue => _todayRevenue;
   int get todayOrderCount => _todayOrderCount;
   int get todayCups => _todayCups;
+
+  /// Ringkasan penjualan sesuai filter tanggal/periode yang sedang dipilih.
+  int get filteredRevenue =>
+      _completedOrders.fold(0, (sum, o) => sum + o.totalPrice);
+  int get filteredOrderCount => _completedOrders.length;
+  int get filteredCups =>
+      _completedOrders.fold(0, (sum, o) => sum + o.totalCups);
 
   bool get hasActiveOrders => _activeOrders.isNotEmpty;
 
@@ -62,9 +72,13 @@ class OrderProvider extends ChangeNotifier {
 
       switch (_historyFilter) {
         case HistoryFilter.today:
+          _selectedDate = today;
           _completedOrders = await _repo.getCompletedOrdersByDate(today);
         case HistoryFilter.yesterday:
+          _selectedDate = yesterday;
           _completedOrders = await _repo.getCompletedOrdersByDate(yesterday);
+        case HistoryFilter.customDate:
+          _completedOrders = await _repo.getCompletedOrdersByDate(_selectedDate);
         case HistoryFilter.all:
           _completedOrders = await _repo.getCompletedOrders();
       }
@@ -134,7 +148,13 @@ class OrderProvider extends ChangeNotifier {
         completedAt: DateTime.now(),
       );
       _activeOrders = _activeOrders.where((o) => o.id != orderId).toList();
-      _completedOrders = [updatedOrder, ..._completedOrders];
+      final now = DateTime.now();
+      final matchesSelectedDate = _historyFilter == HistoryFilter.today ||
+          _historyFilter == HistoryFilter.all ||
+          (_historyFilter == HistoryFilter.customDate && _isSameDay(_selectedDate, now));
+      if (matchesSelectedDate) {
+        _completedOrders = [updatedOrder, ..._completedOrders];
+      }
       // Refresh ringkasan penjualan
       await loadTodaySummary();
       notifyListeners();
@@ -166,10 +186,34 @@ class OrderProvider extends ChangeNotifier {
   // ── Filter ────────────────────────────────────────────────────────────────
 
   Future<void> setHistoryFilter(HistoryFilter filter) async {
-    if (_historyFilter == filter) return;
+    if (_historyFilter == filter && filter != HistoryFilter.customDate) return;
     _historyFilter = filter;
+    final now = DateTime.now();
+    if (filter == HistoryFilter.today) {
+      _selectedDate = now;
+    } else if (filter == HistoryFilter.yesterday) {
+      _selectedDate = now.subtract(const Duration(days: 1));
+    }
     await loadCompletedOrders();
   }
+
+  Future<void> setSelectedDate(DateTime date) async {
+    final now = DateTime.now();
+    final yesterday = now.subtract(const Duration(days: 1));
+    _selectedDate = DateTime(date.year, date.month, date.day);
+
+    if (_isSameDay(_selectedDate, now)) {
+      _historyFilter = HistoryFilter.today;
+    } else if (_isSameDay(_selectedDate, yesterday)) {
+      _historyFilter = HistoryFilter.yesterday;
+    } else {
+      _historyFilter = HistoryFilter.customDate;
+    }
+    await loadCompletedOrders();
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
   // ── Helper ────────────────────────────────────────────────────────────────
 

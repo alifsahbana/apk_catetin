@@ -10,7 +10,7 @@ class MenuProvider extends ChangeNotifier {
 
   List<JuiceMenu> _activeMenus = [];
   List<JuiceMenu> _allMenus = [];
-  final List<String> _categories = ['Semua', 'Jus Buah', 'Squash', 'Es Teh'];
+  final List<String> _categories = ['Semua', 'Jus Buah', 'Pop Ice', 'Coklat', 'Kopi'];
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -31,7 +31,7 @@ class MenuProvider extends ChangeNotifier {
   }
 
   void deleteCategory(String category) {
-    if (category == 'Semua' || category == 'Jus Buah') return;
+    if (category == 'Semua') return;
     _categories.removeWhere((c) => c.toLowerCase() == category.toLowerCase());
     notifyListeners();
   }
@@ -41,7 +41,9 @@ class MenuProvider extends ChangeNotifier {
   Future<void> loadActiveMenus() async {
     _setLoading(true);
     try {
-      _activeMenus = await _repo.getActiveMenus();
+      _allMenus = await _repo.getAllMenus();
+      _activeMenus = _allMenus.where((m) => m.isActive).toList();
+      _sortActiveMenus();
       // Sinkronkan kategori dari menu yang ada
       for (final m in _activeMenus) {
         if (!_categories.contains(m.category) && m.category.isNotEmpty) {
@@ -102,8 +104,16 @@ class MenuProvider extends ChangeNotifier {
   Future<bool> updateMenu(JuiceMenu menu) async {
     try {
       await _repo.updateMenu(menu);
-      _allMenus = _allMenus.map((m) => m.id == menu.id ? menu : m).toList();
-      _activeMenus = _allMenus.where((m) => m.isActive).toList();
+      if (_allMenus.isNotEmpty) {
+        _allMenus = _allMenus.map((m) => m.id == menu.id ? menu : m).toList();
+        _activeMenus = _allMenus.where((m) => m.isActive).toList();
+      } else {
+        if (menu.isActive) {
+          _activeMenus = _activeMenus.map((m) => m.id == menu.id ? menu : m).toList();
+        } else {
+          _activeMenus = _activeMenus.where((m) => m.id != menu.id).toList();
+        }
+      }
       _sortActiveMenus();
       if (!_categories.contains(menu.category) && menu.category.isNotEmpty) {
         _categories.add(menu.category);
@@ -123,8 +133,16 @@ class MenuProvider extends ChangeNotifier {
     try {
       await _repo.setMenuActive(menu.id!, isActive: newStatus);
       final updated = menu.copyWith(isActive: newStatus);
-      _allMenus = _allMenus.map((m) => m.id == menu.id ? updated : m).toList();
-      _activeMenus = _allMenus.where((m) => m.isActive).toList();
+      if (_allMenus.isNotEmpty) {
+        _allMenus = _allMenus.map((m) => m.id == menu.id ? updated : m).toList();
+        _activeMenus = _allMenus.where((m) => m.isActive).toList();
+      } else {
+        if (newStatus) {
+          _activeMenus = [..._activeMenus, updated];
+        } else {
+          _activeMenus = _activeMenus.where((m) => m.id != menu.id).toList();
+        }
+      }
       _sortActiveMenus();
       notifyListeners();
       return true;

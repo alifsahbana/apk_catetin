@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../core/currency_formatter.dart';
 import '../models/juice_menu.dart';
 import '../providers/cart_provider.dart';
+import 'menu_image.dart';
 
 class CustomizeSheet extends StatefulWidget {
   final JuiceMenu menu;
@@ -89,17 +90,11 @@ class _CustomizeSheetState extends State<CustomizeSheet> {
                         border: Border.all(color: const Color(0xFFE2E8F0)),
                       ),
                       clipBehavior: Clip.antiAlias,
-                      child: widget.menu.imageAsset != null
-                          ? Image.asset(
-                              widget.menu.imageAsset!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => Center(
-                                child: Text(widget.menu.emoji, style: const TextStyle(fontSize: 28)),
-                              ),
-                            )
-                          : Center(
-                              child: Text(widget.menu.emoji, style: const TextStyle(fontSize: 28)),
-                            ),
+                      child: MenuImage(
+                        imageSource: widget.menu.imageAsset,
+                        fallbackEmoji: widget.menu.emoji,
+                        fallbackFontSize: 28,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(

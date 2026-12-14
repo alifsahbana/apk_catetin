@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../core/currency_formatter.dart';
 import '../models/order_record.dart';
 import '../providers/order_provider.dart';
+import '../widgets/menu_image.dart';
 import '../widgets/curved_header.dart';
 import '../widgets/empty_state.dart';
 import 'transaction_detail_screen.dart';
@@ -17,6 +19,52 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  String _formatShortDate(DateTime dt) {
+    try {
+      return DateFormat('d MMM yyyy', 'id_ID').format(dt);
+    } catch (_) {
+      return DateFormat('d MMM yyyy').format(dt);
+    }
+  }
+
+  String _formatFullDate(DateTime dt) {
+    try {
+      return DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(dt);
+    } catch (_) {
+      return DateFormat('EEE, d MMM yyyy').format(dt);
+    }
+  }
+
+  Future<void> _pickCalendarDate(BuildContext context, OrderProvider orderProv) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: orderProv.selectedDate.isAfter(now) ? now : orderProv.selectedDate,
+      firstDate: DateTime(2024, 1, 1),
+      lastDate: now,
+      helpText: 'Pilih Tanggal Penjualan',
+      cancelText: 'Batal',
+      confirmText: 'Lihat',
+      builder: (ctx, child) {
+        return Theme(
+          data: Theme.of(ctx).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: AppTheme.primaryGreen,
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: Color(0xFF0F172A),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      await orderProv.setSelectedDate(picked);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -24,8 +72,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
       body: Consumer<OrderProvider>(
         builder: (context, orderProv, _) {
           String filterLabel = 'Hari Ini';
-          if (orderProv.historyFilter == HistoryFilter.yesterday) filterLabel = 'Kemarin';
-          if (orderProv.historyFilter == HistoryFilter.all) filterLabel = 'Semua';
+          if (orderProv.historyFilter == HistoryFilter.yesterday) {
+            filterLabel = 'Kemarin';
+          } else if (orderProv.historyFilter == HistoryFilter.customDate) {
+            filterLabel = _formatShortDate(orderProv.selectedDate);
+          } else if (orderProv.historyFilter == HistoryFilter.all) {
+            filterLabel = 'Semua';
+          }
+
+          final now = DateTime.now();
+          final todayOnly = DateTime(now.year, now.month, now.day);
+          final selectedOnly = DateTime(
+            orderProv.selectedDate.year,
+            orderProv.selectedDate.month,
+            orderProv.selectedDate.day,
+          );
+          final canGoNextDay = selectedOnly.isBefore(todayOnly);
 
           return RefreshIndicator(
             onRefresh: () => orderProv.loadAll(),
@@ -94,6 +156,84 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                 ),
 
+                // 1b. Interactive Calendar / Date Navigator Bar
+                if (orderProv.historyFilter != HistoryFilter.all)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: Row(
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.chevron_left_rounded, color: Color(0xFF334155)),
+                              tooltip: 'Hari sebelumnya',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () {
+                                orderProv.setSelectedDate(
+                                  orderProv.selectedDate.subtract(const Duration(days: 1)),
+                                );
+                              },
+                            ),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () => _pickCalendarDate(context, orderProv),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 6),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.calendar_month_rounded,
+                                        size: 16,
+                                        color: AppTheme.primaryGreen,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          _formatFullDate(orderProv.selectedDate),
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: const Color(0xFF0F172A),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(
+                                Icons.chevron_right_rounded,
+                                color: canGoNextDay
+                                    ? const Color(0xFF334155)
+                                    : const Color(0xFFCBD5E1),
+                              ),
+                              tooltip: 'Hari berikutnya',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: canGoNextDay
+                                  ? () {
+                                      orderProv.setSelectedDate(
+                                        orderProv.selectedDate.add(const Duration(days: 1)),
+                                      );
+                                    }
+                                  : null,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
                 // 2. 3 Stat Cards in a Row
                 SliverToBoxAdapter(
                   child: Padding(
@@ -106,7 +246,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             icon: Icons.attach_money_rounded,
                             iconBg: const Color(0xFFDCFCE7),
                             iconColor: AppTheme.primaryGreen,
-                            value: CurrencyFormatter.format(orderProv.todayRevenue),
+                            value: CurrencyFormatter.format(orderProv.filteredRevenue),
                             label: 'Total Pendapatan',
                             isCurrency: true,
                           ),
@@ -119,7 +259,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             icon: Icons.local_drink_rounded,
                             iconBg: const Color(0xFFE0F2FE),
                             iconColor: const Color(0xFF0284C7),
-                            value: '${orderProv.completedOrders.length}',
+                            value: '${orderProv.filteredOrderCount}',
                             label: 'Total Pesanan',
                           ),
                         ),
@@ -131,7 +271,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                             icon: Icons.wine_bar_rounded,
                             iconBg: const Color(0xFFFEF3C7),
                             iconColor: const Color(0xFFD97706),
-                            value: '${orderProv.todayCups}',
+                            value: '${orderProv.filteredCups}',
                             label: 'Total Gelas',
                           ),
                         ),
@@ -224,6 +364,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 onTap: () {
                   orderProv.setHistoryFilter(HistoryFilter.yesterday);
                   Navigator.pop(ctx);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.calendar_month_rounded, color: AppTheme.primaryGreen),
+                title: const Text('Pilih Tanggal (Kalender)'),
+                subtitle: Text(
+                  orderProv.historyFilter == HistoryFilter.customDate
+                      ? _formatFullDate(orderProv.selectedDate)
+                      : 'Cek pendapatan pada tanggal tertentu',
+                  style: const TextStyle(fontSize: 12),
+                ),
+                selected: orderProv.historyFilter == HistoryFilter.customDate,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickCalendarDate(context, orderProv);
                 },
               ),
               ListTile(
@@ -349,17 +504,11 @@ class _MockupTransactionTile extends StatelessWidget {
             border: Border.all(color: const Color(0xFFE2E8F0)),
           ),
           clipBehavior: Clip.antiAlias,
-          child: firstItem?.imageAsset != null
-              ? Image.asset(
-                  firstItem!.imageAsset!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Center(
-                    child: Text(firstItem.emoji, style: const TextStyle(fontSize: 22)),
-                  ),
-                )
-              : Center(
-                  child: Text(firstItem?.emoji ?? '🥤', style: const TextStyle(fontSize: 22)),
-                ),
+          child: MenuImage(
+            imageSource: firstItem?.imageAsset,
+            fallbackEmoji: firstItem?.emoji ?? '🥤',
+            fallbackFontSize: 22,
+          ),
         ),
         title: Text(
           '$queueStr • $timeStr',

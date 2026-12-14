@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
 import '../core/currency_formatter.dart';
 import '../models/juice_menu.dart';
+import 'menu_image.dart';
 
 class JuiceCard extends StatelessWidget {
   final JuiceMenu menu;
@@ -51,13 +52,11 @@ class JuiceCard extends StatelessWidget {
                         borderRadius: BorderRadius.vertical(top: Radius.circular(13)),
                       ),
                       clipBehavior: Clip.antiAlias,
-                      child: menu.imageAsset != null
-                          ? Image.asset(
-                              menu.imageAsset!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => _buildEmojiFallback(),
-                            )
-                          : _buildEmojiFallback(),
+                      child: MenuImage(
+                        imageSource: menu.imageAsset,
+                        fallbackEmoji: menu.emoji,
+                        fallbackWidget: _buildEmojiFallback(),
+                      ),
                     ),
 
                     // Top Left: Small Edit Icon (Taps to edit price/menu)
@@ -156,10 +155,27 @@ class JuiceCard extends StatelessWidget {
   }
 
   Widget _buildEmojiFallback() {
-    return Center(
+    Color tint;
+    switch (menu.category) {
+      case 'Pop Ice':
+        tint = const Color(0xFFFDF2F8);
+        break;
+      case 'Coklat':
+        tint = const Color(0xFFFEF3C7);
+        break;
+      case 'Kopi':
+        tint = const Color(0xFFF5F5F4);
+        break;
+      default:
+        tint = const Color(0xFFF0FDF4);
+    }
+
+    return Container(
+      color: tint,
+      alignment: Alignment.center,
       child: Text(
         menu.emoji,
-        style: const TextStyle(fontSize: 34),
+        style: const TextStyle(fontSize: 38),
       ),
     );
   }

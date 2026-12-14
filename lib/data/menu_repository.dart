@@ -12,16 +12,42 @@ class MenuRepository {
 
   // ── Web In-Memory Storage ─────────────────────────────────────────────────
   static final List<JuiceMenu> _webMenus = [
-    const JuiceMenu(id: 1, name: 'Jus Alpukat', emoji: '🥑', price: 15000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_alpukat.png'),
-    const JuiceMenu(id: 2, name: 'Jus Mangga', emoji: '🥭', price: 15000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_mangga.png'),
-    const JuiceMenu(id: 3, name: 'Jus Jeruk', emoji: '🍊', price: 14000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_jeruk.png'),
-    const JuiceMenu(id: 4, name: 'Jus Strawberry', emoji: '🍓', price: 15000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_strawberry.png'),
-    const JuiceMenu(id: 5, name: 'Jus Semangka', emoji: '🍉', price: 14000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_semangka.png'),
-    const JuiceMenu(id: 6, name: 'Es Teh Manis', emoji: '🍵', price: 5000, isActive: true, category: 'Es Teh', imageAsset: 'assets/images/es_teh.png'),
-    const JuiceMenu(id: 7, name: 'Jus Melon', emoji: '🍈', price: 12000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_melon.png'),
-    const JuiceMenu(id: 8, name: 'Orange Squash', emoji: '🍹', price: 12000, isActive: true, category: 'Squash', imageAsset: 'assets/images/orange_squash.png'),
+    // 1. Kategori: Jus Buah
+    const JuiceMenu(id: 1, name: 'Jus Melon', emoji: '🍈', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_melon.png'),
+    const JuiceMenu(id: 2, name: 'Jus Alpukat', emoji: '🥑', price: 12000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_alpukat.png'),
+    const JuiceMenu(id: 3, name: 'Jus Wortel', emoji: '🥕', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_wortel.png'),
+    const JuiceMenu(id: 4, name: 'Jus Nanas', emoji: '🍍', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_mangga.png'),
+    const JuiceMenu(id: 5, name: 'Jus Tomat', emoji: '🍅', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_semangka.png'),
+    const JuiceMenu(id: 6, name: 'Jus Jeruk', emoji: '🍊', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_jeruk.png'),
+    const JuiceMenu(id: 7, name: 'Jus Buah Naga', emoji: '🍓', price: 12000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_strawberry.png'),
+
+    // 2. Kategori: Pop Ice
+    const JuiceMenu(id: 8, name: 'Pop Ice Es Doger', emoji: '🍧', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_strawberry.png'),
+    const JuiceMenu(id: 9, name: 'Pop Ice Anggur', emoji: '🍇', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_semangka.png'),
+    const JuiceMenu(id: 10, name: 'Pop Ice Taro', emoji: '🟣', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_strawberry.png'),
+    const JuiceMenu(id: 11, name: 'Pop Ice Vanilla Blue', emoji: '🧊', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/orange_squash.png'),
+    const JuiceMenu(id: 12, name: 'Pop Ice Avocado', emoji: '🥑', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_alpukat.png'),
+    const JuiceMenu(id: 13, name: 'Pop Ice Permen Karet', emoji: '🍬', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_strawberry.png'),
+    const JuiceMenu(id: 14, name: 'Pop Ice Durian', emoji: '🥭', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_mangga.png'),
+    const JuiceMenu(id: 15, name: 'Pop Ice Strawberry', emoji: '🍓', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_strawberry.png'),
+    const JuiceMenu(id: 16, name: 'Pop Ice Mangga', emoji: '🥭', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_mangga.png'),
+    const JuiceMenu(id: 17, name: 'Pop Ice Coklat', emoji: '🍫', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/es_kopi_susu.png'),
+    const JuiceMenu(id: 18, name: 'Pop Ice Lychee', emoji: '🍈', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_melon.png'),
+    const JuiceMenu(id: 19, name: 'Pop Ice Melon', emoji: '🍈', price: 5000, isActive: true, category: 'Pop Ice', imageAsset: 'assets/images/jus_melon.png'),
+
+    // 3. Kategori: Coklat
+    const JuiceMenu(id: 20, name: 'Milo', emoji: '🍫', price: 7000, isActive: true, category: 'Coklat', imageAsset: 'assets/images/es_kopi_susu.png'),
+    const JuiceMenu(id: 21, name: 'Beng-Beng', emoji: '🍪', price: 6000, isActive: true, category: 'Coklat', imageAsset: 'assets/images/es_kopi_susu.png'),
+    const JuiceMenu(id: 22, name: 'Chocolatos Coklat', emoji: '🧋', price: 6000, isActive: true, category: 'Coklat', imageAsset: 'assets/images/es_kopi_susu.png'),
+    const JuiceMenu(id: 23, name: 'Chocolatos Matcha', emoji: '🍵', price: 6000, isActive: true, category: 'Coklat', imageAsset: 'assets/images/jus_alpukat.png'),
+
+    // 4. Kategori: Kopi
+    const JuiceMenu(id: 24, name: 'Good Day', emoji: '☕', price: 5000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_kopi_susu.png'),
+    const JuiceMenu(id: 25, name: 'Cappuccino', emoji: '☕', price: 6000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_kopi_susu.png'),
+    const JuiceMenu(id: 26, name: 'Kapal Api', emoji: '☕', price: 4000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_teh.png'),
+    const JuiceMenu(id: 27, name: 'Top Coffee', emoji: '☕', price: 4000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_kopi_susu.png'),
   ];
-  static int _webNextMenuId = 9;
+  static int _webNextMenuId = 28;
 
   // ── Baca ──────────────────────────────────────────────────────────────────
 

@@ -6,6 +6,7 @@ import '../core/currency_formatter.dart';
 import '../models/order_item.dart';
 import '../providers/cart_provider.dart';
 import '../providers/order_provider.dart';
+import '../widgets/menu_image.dart';
 
 class ConfirmOrderScreen extends StatefulWidget {
   const ConfirmOrderScreen({super.key});
@@ -361,15 +362,11 @@ class _MockupConfirmItemCard extends StatelessWidget {
               border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             clipBehavior: Clip.antiAlias,
-            child: item.imageAsset != null
-                ? Image.asset(
-                    item.imageAsset!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Center(
-                      child: Text(item.emoji, style: const TextStyle(fontSize: 24)),
-                    ),
-                  )
-                : Center(child: Text(item.emoji, style: const TextStyle(fontSize: 24))),
+            child: MenuImage(
+              imageSource: item.imageAsset,
+              fallbackEmoji: item.emoji,
+              fallbackFontSize: 24,
+            ),
           ),
           const SizedBox(width: 12),
 
