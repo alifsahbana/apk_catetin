@@ -93,8 +93,8 @@ class DatabaseHelper {
       {'name': 'Jus Melon', 'emoji': '🍈', 'price': 10000, 'is_active': 1, 'image_asset': 'assets/images/jus_melon.png'},
       {'name': 'Jus Alpukat', 'emoji': '🥑', 'price': 12000, 'is_active': 1, 'image_asset': 'assets/images/jus_alpukat.png'},
       {'name': 'Jus Wortel', 'emoji': '🥕', 'price': 10000, 'is_active': 1, 'image_asset': 'assets/images/jus_wortel.png'},
-      {'name': 'Jus Nanas', 'emoji': '🍍', 'price': 10000, 'is_active': 1, 'image_asset': 'assets/images/jus_mangga.png'},
-      {'name': 'Jus Tomat', 'emoji': '🍅', 'price': 10000, 'is_active': 1, 'image_asset': 'assets/images/jus_semangka.png'},
+      {'name': 'Jus Nanas', 'emoji': '🍍', 'price': 10000, 'is_active': 1, 'image_asset': 'assets/images/jus_nanas.png'},
+      {'name': 'Jus Tomat', 'emoji': '🍅', 'price': 10000, 'is_active': 1, 'image_asset': 'assets/images/jus_tomat.png'},
       {'name': 'Jus Jeruk', 'emoji': '🍊', 'price': 10000, 'is_active': 1, 'image_asset': 'assets/images/jus_jeruk.png'},
       {'name': 'Jus Buah Naga', 'emoji': '🍓', 'price': 12000, 'is_active': 1, 'image_asset': 'assets/images/jus_strawberry.png'},
       {'name': 'Pop Ice Es Doger', 'emoji': '🍧', 'price': 5000, 'is_active': 1, 'image_asset': 'assets/images/jus_strawberry.png'},
@@ -115,7 +115,7 @@ class DatabaseHelper {
       {'name': 'Chocolatos Matcha', 'emoji': '🍵', 'price': 6000, 'is_active': 1, 'image_asset': 'assets/images/jus_alpukat.png'},
       {'name': 'Good Day', 'emoji': '☕', 'price': 5000, 'is_active': 1, 'image_asset': 'assets/images/es_kopi_susu.png'},
       {'name': 'Cappuccino', 'emoji': '☕', 'price': 6000, 'is_active': 1, 'image_asset': 'assets/images/es_kopi_susu.png'},
-      {'name': 'Kapal Api', 'emoji': '☕', 'price': 4000, 'is_active': 1, 'image_asset': 'assets/images/es_teh.png'},
+      {'name': 'Kapal Api', 'emoji': '☕', 'price': 4000, 'is_active': 1, 'image_asset': 'assets/images/kopi_hitam.png'},
       {'name': 'Top Coffee', 'emoji': '☕', 'price': 4000, 'is_active': 1, 'image_asset': 'assets/images/es_kopi_susu.png'},
     ];
 

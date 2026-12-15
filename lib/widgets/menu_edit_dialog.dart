@@ -40,13 +40,16 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
     {'name': 'Alpukat', 'path': 'assets/images/jus_alpukat.png', 'emoji': '🥑'},
     {'name': 'Melon', 'path': 'assets/images/jus_melon.png', 'emoji': '🍈'},
     {'name': 'Wortel', 'path': 'assets/images/jus_wortel.png', 'emoji': '🥕'},
+    {'name': 'Nanas', 'path': 'assets/images/jus_nanas.png', 'emoji': '🍍'},
+    {'name': 'Tomat', 'path': 'assets/images/jus_tomat.png', 'emoji': '🍅'},
     {'name': 'Jeruk', 'path': 'assets/images/jus_jeruk.png', 'emoji': '🍊'},
     {'name': 'Mangga', 'path': 'assets/images/jus_mangga.png', 'emoji': '🥭'},
     {'name': 'Strawberry', 'path': 'assets/images/jus_strawberry.png', 'emoji': '🍓'},
     {'name': 'Semangka', 'path': 'assets/images/jus_semangka.png', 'emoji': '🍉'},
     {'name': 'Es Kopi / Coklat', 'path': 'assets/images/es_kopi_susu.png', 'emoji': '☕'},
+    {'name': 'Kopi Hitam', 'path': 'assets/images/kopi_hitam.png', 'emoji': '☕'},
     {'name': 'Squash', 'path': 'assets/images/orange_squash.png', 'emoji': '🍹'},
-    {'name': 'Es Teh / Kopi', 'path': 'assets/images/es_teh.png', 'emoji': '🍵'},
+    {'name': 'Es Teh', 'path': 'assets/images/es_teh.png', 'emoji': '🍵'},
   ];
 
   Future<Uint8List> _compressImageBytes(Uint8List rawBytes) async {

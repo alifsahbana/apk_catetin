@@ -18,8 +18,8 @@ class MenuRepository {
     const JuiceMenu(id: 1, name: 'Jus Melon', emoji: '🍈', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_melon.png'),
     const JuiceMenu(id: 2, name: 'Jus Alpukat', emoji: '🥑', price: 12000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_alpukat.png'),
     const JuiceMenu(id: 3, name: 'Jus Wortel', emoji: '🥕', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_wortel.png'),
-    const JuiceMenu(id: 4, name: 'Jus Nanas', emoji: '🍍', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_mangga.png'),
-    const JuiceMenu(id: 5, name: 'Jus Tomat', emoji: '🍅', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_semangka.png'),
+    const JuiceMenu(id: 4, name: 'Jus Nanas', emoji: '🍍', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_nanas.png'),
+    const JuiceMenu(id: 5, name: 'Jus Tomat', emoji: '🍅', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_tomat.png'),
     const JuiceMenu(id: 6, name: 'Jus Jeruk', emoji: '🍊', price: 10000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_jeruk.png'),
     const JuiceMenu(id: 7, name: 'Jus Buah Naga', emoji: '🍓', price: 12000, isActive: true, category: 'Jus Buah', imageAsset: 'assets/images/jus_strawberry.png'),
 
@@ -46,7 +46,7 @@ class MenuRepository {
     // 4. Kategori: Kopi
     const JuiceMenu(id: 24, name: 'Good Day', emoji: '☕', price: 5000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_kopi_susu.png'),
     const JuiceMenu(id: 25, name: 'Cappuccino', emoji: '☕', price: 6000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_kopi_susu.png'),
-    const JuiceMenu(id: 26, name: 'Kapal Api', emoji: '☕', price: 4000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_teh.png'),
+    const JuiceMenu(id: 26, name: 'Kapal Api', emoji: '☕', price: 4000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/kopi_hitam.png'),
     const JuiceMenu(id: 27, name: 'Top Coffee', emoji: '☕', price: 4000, isActive: true, category: 'Kopi', imageAsset: 'assets/images/es_kopi_susu.png'),
   ];
   static int _webNextMenuId = 28;
@@ -64,22 +64,40 @@ class MenuRepository {
       final raw = prefs.getString(_webMenusKey);
       if (raw != null && raw.isNotEmpty) {
         final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+        // Peta pembaruan gambar bawaan tanpa mengubah menu/harga/foto unggahan pengguna
+        const upgradedAssets = <String, String>{
+          'Jus Nanas': 'assets/images/jus_nanas.png',
+          'Jus Tomat': 'assets/images/jus_tomat.png',
+          'Kapal Api': 'assets/images/kopi_hitam.png',
+        };
+        bool didUpgrade = false;
         _webMenus
           ..clear()
           ..addAll(decoded.map((e) {
             final m = e as Map<String, dynamic>;
+            final name = m['name'] as String;
+            String? img = m['imageAsset'] as String?;
+            final upgraded = upgradedAssets[name];
+            if (upgraded != null &&
+                (img == null || (img.startsWith('assets/images/') && img != upgraded))) {
+              img = upgraded;
+              didUpgrade = true;
+            }
             return JuiceMenu(
               id: m['id'] as int?,
-              name: m['name'] as String,
+              name: name,
               emoji: m['emoji'] as String? ?? '🥤',
               price: m['price'] as int,
               isActive: m['isActive'] as bool? ?? true,
               category: m['category'] as String? ?? 'Jus Buah',
-              imageAsset: m['imageAsset'] as String?,
+              imageAsset: img,
             );
           }));
         final maxId = _webMenus.fold<int>(0, (prev, m) => (m.id ?? 0) > prev ? m.id! : prev);
         _webNextMenuId = maxId + 1;
+        if (didUpgrade) {
+          await _saveWebMenus();
+        }
       }
     } catch (e) {
       debugPrint('[MenuRepository] _ensureWebLoaded error: $e');
