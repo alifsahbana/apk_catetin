@@ -4,6 +4,7 @@ import '../core/theme.dart';
 import '../core/currency_formatter.dart';
 import '../models/order_record.dart';
 import '../providers/order_provider.dart';
+import '../widgets/menu_image.dart';
 
 class TransactionDetailScreen extends StatelessWidget {
   final OrderRecord order;
@@ -108,15 +109,37 @@ class TransactionDetailScreen extends StatelessWidget {
               separatorBuilder: (context, index) => const Divider(height: 1),
               itemBuilder: (context, idx) {
                 final item = order.items[idx];
-                final isNoSugar = item.sugar == 'Tanpa Gula';
-                final isLessSugar = item.sugar == 'Sedikit Gula';
+                final sugarLabel = item.isNoSugar
+                    ? 'Tanpa Gula'
+                    : item.isLessSugar
+                        ? 'Sedikit Gula'
+                        : 'Gula Normal';
+                final iceLabel = item.isNoIce
+                    ? 'Tanpa Es'
+                    : item.isLessIce
+                        ? 'Sedikit Es'
+                        : 'Es Normal';
 
                 return Padding(
                   padding: const EdgeInsets.all(14),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.emoji, style: const TextStyle(fontSize: 26)),
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: MenuImage(
+                          imageSource: item.imageAsset,
+                          fallbackEmoji: item.emoji,
+                          fallbackFontSize: 22,
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -128,35 +151,41 @@ class TransactionDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${item.qty} cup x ${CurrencyFormatter.format(item.priceSnapshot)}',
+                              '${item.qty} cup × ${CurrencyFormatter.format(item.priceSnapshot)}',
                               style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                             ),
                             const SizedBox(height: 6),
                             Wrap(
                               spacing: 6,
+                              runSpacing: 4,
                               children: [
-                                if (isNoSugar)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.sugarNoneText,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: const Text('TANPA GULA', style: TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w800)),
-                                  )
-                                else if (isLessSugar)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.sugarLessBg,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: const Text('Sedikit Gula', style: TextStyle(fontSize: 10, color: AppTheme.sugarLessText, fontWeight: FontWeight.w700)),
-                                  ),
-                                if (item.ice != 'Es Normal')
-                                  Text('🧊 ${item.ice}', style: const TextStyle(fontSize: 11, color: Color(0xFF0369A1))),
+                                _DetailChip(
+                                  label: sugarLabel,
+                                  isAlert: item.isNoSugar,
+                                  isWarn: item.isLessSugar,
+                                ),
+                                _DetailChip(
+                                  label: item.milk,
+                                  isAlert: item.isNoMilk,
+                                ),
+                                _DetailChip(
+                                  label: iceLabel,
+                                  isAlert: item.isNoIce,
+                                  isWarn: item.isLessIce,
+                                ),
                                 if (item.note.isNotEmpty)
-                                  Text('📝 ${item.note}', style: const TextStyle(fontSize: 11, color: Color(0xFFB45309))),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFFFBEB),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(color: const Color(0xFFFDE68A)),
+                                    ),
+                                    child: Text(
+                                      '📝 ${item.note}',
+                                      style: const TextStyle(fontSize: 11, color: Color(0xFF92400E), fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
                               ],
                             ),
                           ],
@@ -233,4 +262,55 @@ class TransactionDetailScreen extends StatelessWidget {
     );
   }
 }
+
+class _DetailChip extends StatelessWidget {
+  final String label;
+  final bool isAlert;
+  final bool isWarn;
+
+  const _DetailChip({
+    required this.label,
+    this.isAlert = false,
+    this.isWarn = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final Color bgColor;
+    final Color borderColor;
+    final Color textColor;
+
+    if (isAlert) {
+      bgColor = const Color(0xFFFEF2F2);
+      borderColor = const Color(0xFFFECACA);
+      textColor = const Color(0xFFDC2626);
+    } else if (isWarn) {
+      bgColor = const Color(0xFFFFFBEB);
+      borderColor = const Color(0xFFFDE68A);
+      textColor = const Color(0xFFD97706);
+    } else {
+      bgColor = const Color(0xFFF1F5F9);
+      borderColor = const Color(0xFFE2E8F0);
+      textColor = const Color(0xFF475569);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: borderColor),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: textColor,
+        ),
+      ),
+    );
+  }
+}
+
 

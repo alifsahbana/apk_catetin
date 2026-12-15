@@ -33,20 +33,6 @@ class _ActiveQueueScreenState extends State<ActiveQueueScreen> {
         ),
         backgroundColor: Colors.white,
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded, color: Color(0xFF475569)),
-            tooltip: 'Notifikasi',
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Tidak ada notifikasi baru.'),
-                  duration: Duration(seconds: 1),
-                ),
-              );
-            },
-          ),
-        ],
       ),
       body: Consumer<OrderProvider>(
         builder: (context, orderProv, _) {

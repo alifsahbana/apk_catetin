@@ -302,54 +302,23 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                           ),
                                         ],
                                       ),
-                                      Row(
-                                        children: [
-                                          // Tombol Cepat Tambah Jus di Header
-                                          InkWell(
-                                            onTap: () => MenuEditDialog.show(context),
+                                      // Storefront icon button
+                                      IconButton(
+                                        icon: Container(
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(alpha: 0.18),
                                             borderRadius: BorderRadius.circular(10),
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.18),
-                                                borderRadius: BorderRadius.circular(10),
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  const Icon(Icons.add_rounded, color: Colors.white, size: 16),
-                                                  const SizedBox(width: 4),
-                                                  Text(
-                                                    'Tambah Jus',
-                                                    style: GoogleFonts.poppins(
-                                                      color: Colors.white,
-                                                      fontSize: 12,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
                                           ),
-                                          const SizedBox(width: 6),
-                                          // Storefront icon button
-                                          IconButton(
-                                            icon: Container(
-                                              padding: const EdgeInsets.all(6),
-                                              decoration: BoxDecoration(
-                                                color: Colors.white.withValues(alpha: 0.18),
-                                                borderRadius: BorderRadius.circular(10),
-                                              ),
-                                              child: const Icon(Icons.storefront_rounded, color: Colors.white, size: 18),
-                                            ),
-                                            tooltip: 'Pengaturan & Toko',
-                                            onPressed: () {
-                                              Navigator.push(
-                                                context,
-                                                MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                                              );
-                                            },
-                                          ),
-                                        ],
+                                          child: const Icon(Icons.storefront_rounded, color: Colors.white, size: 18),
+                                        ),
+                                        tooltip: 'Pengaturan & Toko',
+                                        onPressed: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                                          );
+                                        },
                                       ),
                                     ],
                                   ),
@@ -657,7 +626,7 @@ class _AddJuiceGridCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Tambah\nJus Baru',
+                'Tambah\nMenu Baru',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 11,

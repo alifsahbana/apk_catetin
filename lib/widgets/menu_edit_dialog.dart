@@ -179,7 +179,7 @@ class _MenuEditDialogState extends State<MenuEditDialog> {
           ),
           const SizedBox(width: 8),
           Text(
-            isEditing ? 'Ubah Harga & Menu' : 'Tambah Jus Baru',
+            isEditing ? 'Ubah Harga & Menu' : 'Tambah Menu Baru',
             style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ],

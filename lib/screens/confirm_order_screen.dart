@@ -519,7 +519,7 @@ class _MockupConfirmItemCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Baris 1: Foto, Nama Menu, Harga & Tombol Hapus
+          // Baris 1: Foto, Nama Menu, Harga & Stepper Jumlah
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -564,11 +564,58 @@ class _MockupConfirmItemCard extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFF94A3B8), size: 20),
-                onPressed: onDelete,
-                tooltip: 'Hapus item',
-                visualDensity: VisualDensity.compact,
+              // Stepper jumlah (- qty +) langsung di kartu konfirmasi
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    InkWell(
+                      onTap: onDecrease,
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Icon(
+                          item.qty <= 1 ? Icons.delete_outline_rounded : Icons.remove_rounded,
+                          size: 16,
+                          color: item.qty <= 1 ? const Color(0xFFDC2626) : const Color(0xFF475569),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        '${item.qty}',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      onTap: onIncrease,
+                      borderRadius: BorderRadius.circular(8),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDCFCE7),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(
+                          Icons.add_rounded,
+                          size: 16,
+                          color: AppTheme.primaryGreen,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
