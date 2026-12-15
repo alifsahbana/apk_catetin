@@ -78,8 +78,35 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
             children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
                   children: [
+                    // Section 1 Label
+                    Padding(
+                      padding: const EdgeInsets.only(left: 2, bottom: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'CEK ULANG PESANAN',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.7,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                          Text(
+                            '${cart.totalItems} Gelas',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.primaryGreenDark,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
                     // 1. Order Items Cards
                     ...cart.items.asMap().entries.map((entry) {
                       final idx = entry.key;
@@ -93,6 +120,20 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
                     }),
                     const SizedBox(height: 16),
 
+                    // Section 2 Label
+                    Padding(
+                      padding: const EdgeInsets.only(left: 2, bottom: 8),
+                      child: Text(
+                        'RINGKASAN PEMBAYARAN',
+                        style: GoogleFonts.poppins(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.7,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
+
                     // 2. Price Summary Box
                     Container(
                       padding: const EdgeInsets.all(16),
@@ -100,6 +141,13 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: const Color(0xFFE2E8F0)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.02),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: Column(
                         children: [
@@ -108,35 +156,35 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
                             children: [
                               Text(
                                 'Subtotal',
-                                style: GoogleFonts.poppins(fontSize: 14, color: const Color(0xFF475569)),
+                                style: GoogleFonts.poppins(fontSize: 13.5, color: const Color(0xFF475569)),
                               ),
                               Text(
                                 CurrencyFormatter.format(cart.totalPrice),
                                 style: GoogleFonts.poppins(
-                                  fontSize: 14,
+                                  fontSize: 13.5,
                                   fontWeight: FontWeight.w600,
                                   color: const Color(0xFF0F172A),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 'Diskon',
-                                style: GoogleFonts.poppins(fontSize: 14, color: const Color(0xFF475569)),
+                                style: GoogleFonts.poppins(fontSize: 13.5, color: const Color(0xFF475569)),
                               ),
                               Text(
                                 '- Rp 0',
-                                style: GoogleFonts.poppins(fontSize: 14, color: const Color(0xFF64748B)),
+                                style: GoogleFonts.poppins(fontSize: 13.5, color: const Color(0xFF64748B)),
                               ),
                             ],
                           ),
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 10),
-                            child: Divider(height: 1),
+                            child: Divider(height: 1, color: Color(0xFFF1F5F9)),
                           ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -144,7 +192,7 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
                               Text(
                                 'Total',
                                 style: GoogleFonts.poppins(
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                   color: const Color(0xFF0F172A),
                                 ),
@@ -162,22 +210,30 @@ class _ConfirmOrderScreenState extends State<ConfirmOrderScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 18),
 
-                    // 3. Nama Pelanggan (Optional)
-                    Text(
-                      'Nama Pelanggan',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0F172A),
+                    // 3. Nama Pelanggan (Opsional)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 2, bottom: 8),
+                      child: Row(
+                        children: [
+                          Text(
+                            'NAMA PELANGGAN',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.7,
+                              color: const Color(0xFF64748B),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '(Opsional)',
+                            style: GoogleFonts.poppins(fontSize: 11, color: const Color(0xFF94A3B8)),
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      '(Optional)',
-                      style: GoogleFonts.poppins(fontSize: 11, color: const Color(0xFF94A3B8)),
-                    ),
-                    const SizedBox(height: 8),
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -340,75 +396,228 @@ class _MockupConfirmItemCard extends StatelessWidget {
     required this.onDecrease,
   });
 
+  Widget _buildOptionBadge({
+    required IconData icon,
+    required String label,
+    required Color bg,
+    required Color border,
+    required Color text,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: text),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSugarBadge(String sugar) {
+    final isNone = sugar == 'Tanpa' || sugar == 'Tanpa Gula';
+    final isLess = sugar == 'Sedikit' || sugar == 'Sedikit Gula';
+    if (isNone) {
+      return _buildOptionBadge(
+        icon: Icons.block_rounded,
+        label: 'Tanpa Gula',
+        bg: const Color(0xFFFEE2E2),
+        border: const Color(0xFFFCA5A5),
+        text: const Color(0xFFDC2626),
+      );
+    }
+    if (isLess) {
+      return _buildOptionBadge(
+        icon: Icons.water_drop_outlined,
+        label: 'Sedikit Gula',
+        bg: const Color(0xFFFEF3C7),
+        border: const Color(0xFFFDE68A),
+        text: const Color(0xFFD97706),
+      );
+    }
+    return _buildOptionBadge(
+      icon: Icons.check_rounded,
+      label: 'Gula Normal',
+      bg: const Color(0xFFF1F5F9),
+      border: const Color(0xFFE2E8F0),
+      text: const Color(0xFF334155),
+    );
+  }
+
+  Widget _buildMilkBadge(String milk) {
+    final isNoMilk = milk == 'Tanpa Susu';
+    return _buildOptionBadge(
+      icon: isNoMilk ? Icons.block_rounded : Icons.check_rounded,
+      label: milk,
+      bg: isNoMilk ? const Color(0xFFFEE2E2) : const Color(0xFFF1F5F9),
+      border: isNoMilk ? const Color(0xFFFCA5A5) : const Color(0xFFE2E8F0),
+      text: isNoMilk ? const Color(0xFFDC2626) : const Color(0xFF334155),
+    );
+  }
+
+  Widget _buildIceBadge(String ice) {
+    final isNone = ice == 'Tanpa' || ice == 'Tanpa Es';
+    final isLess = ice == 'Sedikit' || ice == 'Sedikit Es';
+    if (isNone) {
+      return _buildOptionBadge(
+        icon: Icons.block_rounded,
+        label: 'Tanpa Es',
+        bg: const Color(0xFFFEE2E2),
+        border: const Color(0xFFFCA5A5),
+        text: const Color(0xFFDC2626),
+      );
+    }
+    if (isLess) {
+      return _buildOptionBadge(
+        icon: Icons.ac_unit_rounded,
+        label: 'Sedikit Es',
+        bg: const Color(0xFFFEF3C7),
+        border: const Color(0xFFFDE68A),
+        text: const Color(0xFFD97706),
+      );
+    }
+    return _buildOptionBadge(
+      icon: Icons.ac_unit_rounded,
+      label: 'Es Normal',
+      bg: const Color(0xFFF1F5F9),
+      border: const Color(0xFFE2E8F0),
+      text: const Color(0xFF334155),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.025),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Thumbnail image
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: MenuImage(
-              imageSource: item.imageAsset,
-              fallbackEmoji: item.emoji,
-              fallbackFontSize: 24,
-            ),
+          // Baris 1: Foto, Nama Menu, Harga & Tombol Hapus
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: MenuImage(
+                  imageSource: item.imageAsset,
+                  fallbackEmoji: item.emoji,
+                  fallbackFontSize: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.menuSnapshot,
+                      style: GoogleFonts.poppins(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF0F172A),
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${item.qty} × ${CurrencyFormatter.format(item.priceSnapshot)}',
+                      style: GoogleFonts.poppins(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryGreenDark,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFF94A3B8), size: 20),
+                onPressed: onDelete,
+                tooltip: 'Hapus item',
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
 
-          // Details: Name, Options, Subtotal
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.menuSnapshot,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
-                  ),
-                ),
-                Text(
-                  '${item.sugar} • ${item.milk} • ${item.ice}${item.note.isNotEmpty ? " • ${item.note}" : ""}',
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: const Color(0xFF64748B),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${item.qty} × ${CurrencyFormatter.format(item.priceSnapshot)}',
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF334155),
-                  ),
-                ),
-              ],
-            ),
+          const SizedBox(height: 10),
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const SizedBox(height: 10),
+
+          // Baris 2: Badge Gula, Susu, dan Es yang Menonjol & Mudah Dibaca
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              _buildSugarBadge(item.sugar),
+              _buildMilkBadge(item.milk),
+              _buildIceBadge(item.ice),
+            ],
           ),
 
-          // Delete / Edit Action
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFF94A3B8), size: 20),
-            onPressed: onDelete,
-            tooltip: 'Hapus item',
-          ),
+          // Baris 3: Catatan Khusus (jika ada)
+          if (item.note.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFFDE68A)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.edit_note_rounded, size: 16, color: Color(0xFFB45309)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Catatan: "${item.note}"',
+                      style: GoogleFonts.poppins(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        fontStyle: FontStyle.italic,
+                        color: const Color(0xFF92400E),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
