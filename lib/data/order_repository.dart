@@ -47,6 +47,7 @@ class OrderRepository {
                 imageAsset: im['imageAsset'] as String?,
                 qty: im['qty'] as int? ?? 1,
                 sugar: im['sugar'] as String? ?? 'Normal',
+                milk: im['milk'] as String? ?? 'Pakai Susu',
                 ice: im['ice'] as String? ?? 'Normal',
                 note: im['note'] as String? ?? '',
               );
@@ -99,6 +100,7 @@ class OrderRepository {
                           'imageAsset': it.imageAsset,
                           'qty': it.qty,
                           'sugar': it.sugar,
+                          'milk': it.milk,
                           'ice': it.ice,
                           'note': it.note,
                         })

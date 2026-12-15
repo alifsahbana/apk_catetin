@@ -30,6 +30,7 @@ class CartProvider extends ChangeNotifier {
     required JuiceMenu menu,
     int qty = 1,
     String sugar = 'Normal',
+    String milk = 'Pakai Susu',
     String ice = 'Normal',
     String note = '',
   }) {
@@ -41,6 +42,7 @@ class CartProvider extends ChangeNotifier {
       imageAsset: menu.imageAsset,
       qty: qty,
       sugar: sugar,
+      milk: milk,
       ice: ice,
       note: note,
     ));

@@ -384,7 +384,7 @@ class _MockupConfirmItemCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${item.sugar} • ${item.ice}${item.note.isNotEmpty ? " • ${item.note}" : ""}',
+                  '${item.sugar} • ${item.milk} • ${item.ice}${item.note.isNotEmpty ? " • ${item.note}" : ""}',
                   style: GoogleFonts.poppins(
                     fontSize: 11,
                     color: const Color(0xFF64748B),

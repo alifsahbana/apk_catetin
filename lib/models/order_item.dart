@@ -18,6 +18,7 @@ class OrderItem {
   final String? imageAsset;
   int qty;
   String sugar;   // 'Normal' | 'Sedikit' | 'Tanpa'
+  String milk;    // 'Pakai Susu' | 'Tanpa Susu'
   String ice;     // 'Normal' | 'Sedikit' | 'Tanpa'
   String note;
   bool isPrepared;
@@ -32,6 +33,7 @@ class OrderItem {
     this.imageAsset,
     this.qty = 1,
     this.sugar = 'Normal',
+    this.milk = 'Pakai Susu',
     this.ice = 'Normal',
     this.note = '',
     this.isPrepared = false,
@@ -41,10 +43,12 @@ class OrderItem {
 
   bool get hasSpecialRequest =>
       sugar == 'Tanpa' || sugar == 'Tanpa Gula' || sugar == 'Sedikit' || sugar == 'Sedikit Gula' ||
+      milk == 'Tanpa Susu' ||
       ice == 'Tanpa' || ice == 'Tanpa Es' || ice == 'Sedikit' || ice == 'Sedikit Es' || note.isNotEmpty;
 
   bool get isNoSugar => sugar == 'Tanpa' || sugar == 'Tanpa Gula';
   bool get isLessSugar => sugar == 'Sedikit' || sugar == 'Sedikit Gula';
+  bool get isNoMilk => milk == 'Tanpa Susu';
   bool get isNoIce => ice == 'Tanpa' || ice == 'Tanpa Es';
   bool get isLessIce => ice == 'Sedikit' || ice == 'Sedikit Es';
 
@@ -58,6 +62,7 @@ class OrderItem {
     String? imageAsset,
     int? qty,
     String? sugar,
+    String? milk,
     String? ice,
     String? note,
     bool? isPrepared,
@@ -72,6 +77,7 @@ class OrderItem {
       imageAsset: imageAsset ?? this.imageAsset,
       qty: qty ?? this.qty,
       sugar: sugar ?? this.sugar,
+      milk: milk ?? this.milk,
       ice: ice ?? this.ice,
       note: note ?? this.note,
       isPrepared: isPrepared ?? this.isPrepared,
@@ -105,6 +111,7 @@ class OrderItem {
       emoji: map[AppDatabase.colItemEmoji] as String? ?? '🥤',
       qty: map[AppDatabase.colItemQty] as int? ?? 1,
       sugar: map[AppDatabase.colItemSugar] as String? ?? 'Gula Normal',
+      milk: map['milk'] as String? ?? 'Pakai Susu',
       ice: map[AppDatabase.colItemIce] as String? ?? 'Es Normal',
       note: map[AppDatabase.colItemNote] as String? ?? '',
     );

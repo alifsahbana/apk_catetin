@@ -18,11 +18,13 @@ class CustomizeSheet extends StatefulWidget {
 
 class _CustomizeSheetState extends State<CustomizeSheet> {
   String _sugarLevel = 'Normal';
+  String _milkOption = 'Pakai Susu';
   String _iceLevel = 'Normal';
   int _quantity = 1;
   final TextEditingController _noteController = TextEditingController();
 
   final List<String> _sugarOptions = ['Normal', 'Sedikit', 'Tanpa'];
+  final List<String> _milkOptions = ['Pakai Susu', 'Tanpa Susu'];
   final List<String> _iceOptions = ['Normal', 'Sedikit', 'Tanpa'];
 
   @override
@@ -216,7 +218,50 @@ class _CustomizeSheetState extends State<CustomizeSheet> {
               ),
               const SizedBox(height: 18),
 
-              // Section: Tingkat Es
+              // Section: Susu (di tengah antara Tingkat Gula & Tingkat Es)
+              Text(
+                'Susu',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: _milkOptions.map((opt) {
+                  final isSelected = _milkOption == opt;
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: InkWell(
+                        onTap: () => setState(() => _milkOption = opt),
+                        borderRadius: BorderRadius.circular(12),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 150),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: isSelected ? AppTheme.primaryGreen : const Color(0xFFF1F5F9),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            opt,
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: isSelected ? Colors.white : const Color(0xFF475569),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 18),
+
+              // Section: Tingkat Es (di bawah / terakhir)
               Text(
                 'Tingkat Es',
                 style: GoogleFonts.poppins(
@@ -322,6 +367,7 @@ class _CustomizeSheetState extends State<CustomizeSheet> {
       menu: widget.menu,
       qty: _quantity,
       sugar: _sugarLevel,
+      milk: _milkOption,
       ice: _iceLevel,
       note: _noteController.text.trim(),
     );

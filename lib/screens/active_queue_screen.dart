@@ -267,6 +267,38 @@ class _MockupQueueCard extends StatelessWidget {
     );
   }
 
+  Widget _buildMilkBadge(String milk) {
+    final isNoMilk = milk == 'Tanpa Susu';
+    final bg = isNoMilk ? const Color(0xFFFEE2E2) : const Color(0xFFF1F5F9);
+    final border = isNoMilk ? const Color(0xFFFCA5A5) : const Color(0xFFE2E8F0);
+    final text = isNoMilk ? const Color(0xFFDC2626) : const Color(0xFF475569);
+    final icon = isNoMilk ? Icons.block_rounded : Icons.check_rounded;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: text),
+          const SizedBox(width: 4),
+          Text(
+            milk,
+            style: GoogleFonts.poppins(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildIceBadge(String ice) {
     final isNone = ice == 'Tanpa' || ice == 'Tanpa Es';
     final isLess = ice == 'Sedikit' || ice == 'Sedikit Es';
@@ -496,12 +528,13 @@ class _MockupQueueCard extends StatelessWidget {
 
                   const SizedBox(height: 10),
 
-                  // Deskripsi Pemesanan: Gula & Es Chips
+                  // Deskripsi Pemesanan: Gula, Susu & Es Chips
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
                     children: [
                       _buildSugarBadge(item.sugar),
+                      _buildMilkBadge(item.milk),
                       _buildIceBadge(item.ice),
                     ],
                   ),
