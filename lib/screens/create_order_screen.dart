@@ -283,10 +283,10 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                       Row(
                                         children: [
                                           Container(
-                                            width: 36,
-                                            height: 36,
+                                            width: 44,
+                                            height: 44,
                                             decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
+                                              borderRadius: BorderRadius.circular(12),
                                               border: Border.all(
                                                 color: Colors.white.withValues(alpha: 0.45),
                                                 width: 1.5,
@@ -299,7 +299,8 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                                 ),
                                               ],
                                             ),
-                                            child: ClipOval(
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(10.5),
                                               child: Image.asset(
                                                 'assets/images/logo_catetin.png',
                                                 fit: BoxFit.cover,
@@ -307,11 +308,11 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                               ),
                                             ),
                                           ),
-                                          const SizedBox(width: 10),
+                                          const SizedBox(width: 11),
                                           Text(
                                             'Catetin',
                                             style: GoogleFonts.poppins(
-                                              fontSize: 21,
+                                              fontSize: 22,
                                               fontWeight: FontWeight.w800,
                                               color: Colors.white,
                                               letterSpacing: -0.5,
