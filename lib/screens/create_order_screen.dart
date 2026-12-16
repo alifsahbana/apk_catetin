@@ -283,18 +283,35 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                       Row(
                                         children: [
                                           Container(
-                                            padding: const EdgeInsets.all(4),
+                                            width: 36,
+                                            height: 36,
                                             decoration: BoxDecoration(
-                                              color: Colors.white.withValues(alpha: 0.2),
                                               shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: Colors.white.withValues(alpha: 0.45),
+                                                width: 1.5,
+                                              ),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black.withValues(alpha: 0.14),
+                                                  blurRadius: 6,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ],
                                             ),
-                                            child: const Icon(Icons.eco_rounded, color: Colors.white, size: 20),
+                                            child: ClipOval(
+                                              child: Image.asset(
+                                                'assets/images/logo_catetin.png',
+                                                fit: BoxFit.cover,
+                                                filterQuality: FilterQuality.medium,
+                                              ),
+                                            ),
                                           ),
-                                          const SizedBox(width: 8),
+                                          const SizedBox(width: 10),
                                           Text(
                                             'Catetin',
                                             style: GoogleFonts.poppins(
-                                              fontSize: 20,
+                                              fontSize: 21,
                                               fontWeight: FontWeight.w800,
                                               color: Colors.white,
                                               letterSpacing: -0.5,
